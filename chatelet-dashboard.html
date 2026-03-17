@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatelet Dallas — Lead Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F9F6F1;
+    --warm-white: #FDFCFA;
+    --charcoal: #1C1A18;
+    --muted: #7A7570;
+    --border: #E8E3DC;
+    --gold: #B89B6A;
+    --gold-light: #E8D9BE;
+    --success: #4A7C59;
+    --success-bg: #EDF4F0;
+    --warning: #9C7A2E;
+    --warning-bg: #FBF5E6;
+    --danger: #8B3A3A;
+    --danger-bg: #F8EDEC;
+    --info: #3A5F8B;
+    --info-bg: #ECF2F8;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── LOGIN SCREEN ── */
+  #login-screen {
+    position: fixed; inset: 0;
+    background: var(--charcoal);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .login-box {
+    width: 360px;
+    text-align: center;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .login-wordmark {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--cream);
+    letter-spacing: 0.12em;
+    margin-bottom: 6px;
+  }
+
+  .login-sub {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 40px;
+  }
+
+  .login-divider {
+    width: 40px; height: 1px;
+    background: var(--gold);
+    margin: 0 auto 40px;
+  }
+
+  .login-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-align: left;
+  }
+
+  .login-input {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 4px;
+    padding: 13px 16px;
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 24px;
+    letter-spacing: 0.08em;
+  }
+
+  .login-input:focus { border-color: var(--gold); }
+
+  .login-btn {
+    width: 100%;
+    background: var(--gold);
+    border: none;
+    border-radius: 4px;
+    padding: 14px;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--charcoal);
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .login-btn:hover { opacity: 0.88; }
+  .login-btn:active { transform: scale(0.98); }
+
+  .login-error {
+    font-size: 12px;
+    color: #E07070;
+    margin-top: 12px;
+    min-height: 18px;
+    text-align: center;
+  }
+
+  /* ── DASHBOARD ── */
+  #dashboard { display: none; }
+
+  header {
+    background: var(--charcoal);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .header-left { display: flex; align-items: baseline; gap: 20px; }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--cream);
+    letter-spacing: 0.1em;
+  }
+
+  .header-badge {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 300;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 20px; }
+
+  .live-indicator {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #5CB87A;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  .logout-btn {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 3px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+    font-family: var(--font-body);
+  }
+
+  .logout-btn:hover { color: var(--cream); border-color: rgba(255,255,255,0.25); }
+
+  /* Filter bar */
+  .filter-bar {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+
+  .filter-select {
+    font-family: var(--font-body);
+    font-size: 12px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: white;
+    color: var(--charcoal);
+    cursor: pointer;
+    outline: none;
+  }
+
+  .refresh-btn {
+    margin-left: auto;
+    font-family: var(--font-body);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .refresh-btn:hover { border-color: var(--gold); color: var(--charcoal); }
+
+  /* Main layout */
+  main { padding: 32px 40px 60px; max-width: 1400px; }
+
+  /* Section label */
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    font-weight: 400;
+  }
+
+  /* KPI row */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .kpi-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 24px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .kpi-value {
+    font-family: var(--font-display);
+    font-size: 38px;
+    font-weight: 300;
+    color: var(--charcoal);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .kpi-delta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .kpi-delta.up { color: var(--success); }
+  .kpi-delta.dn { color: var(--danger); }
+
+  /* Two-col layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .panel {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+
+  .panel-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--charcoal);
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.02em;
+  }
+
+  /* Source rows */
+  .source-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .source-row:last-child { border-bottom: none; }
+
+  .source-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .source-name { font-size: 13px; flex: 1; color: var(--charcoal); }
+  .source-count { font-size: 13px; font-weight: 500; min-width: 24px; text-align: right; }
+
+  .source-bar-track {
+    flex: 1.5;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .source-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.8s ease;
+  }
+
+  .source-pct { font-size: 11px; color: var(--muted); min-width: 30px; text-align: right; }
+
+  /* Funnel */
+  .funnel-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .funnel-label { font-size: 12px; color: var(--muted); width: 72px; flex-shrink: 0; }
+
+  .funnel-track {
+    flex: 1;
+    height: 28px;
+    background: var(--cream);
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .funnel-fill {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--warm-white);
+    transition: width 0.9s ease;
+    border-radius: 2px;
+  }
+
+  .funnel-n { font-size: 12px; color: var(--muted); min-width: 28px; text-align: right; }
+
+  /* Table */
+  .table-panel {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-row { display: flex; gap: 4px; }
+
+  .tab-btn {
+    font-family: var(--font-body);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab-btn.active {
+    background: var(--charcoal);
+    color: var(--cream);
+    border-color: var(--charcoal);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 400;
+    padding: 10px 20px;
+    text-align: left;
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 14px 20px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--charcoal);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(184,155,106,0.04); }
+
+  .name-cell { font-weight: 500; }
+  .sub-text { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Status pills */
+  .pill {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .pill-new { background: var(--info-bg); color: var(--info); }
+  .pill-contacted { background: var(--warning-bg); color: var(--warning); }
+  .pill-touring { background: #F0EDF8; color: #5B3FA6; }
+  .pill-proposed { background: var(--warning-bg); color: var(--warning); }
+  .pill-booked { background: var(--success-bg); color: var(--success); }
+  .pill-lost { background: var(--danger-bg); color: var(--danger); }
+
+  /* Loading & empty states */
+  .loading-state {
+    padding: 48px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+
+  .spinner {
+    width: 24px; height: 24px;
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Setup notice */
+  .setup-notice {
+    background: linear-gradient(135deg, var(--charcoal) 0%, #2C2A26 100%);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    border-left: 3px solid var(--gold);
+  }
+
+  .setup-notice h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+  }
+
+  .setup-notice p { font-size: 13px; color: #A09890; line-height: 1.7; margin-bottom: 12px; }
+
+  .setup-steps {
+    list-style: none;
+    counter-reset: steps;
+  }
+
+  .setup-steps li {
+    counter-increment: steps;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 13px;
+    color: #A09890;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .setup-steps li:last-child { border-bottom: none; }
+
+  .setup-steps li::before {
+    content: counter(steps);
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--gold);
+    min-width: 20px;
+    line-height: 1.4;
+  }
+
+  .setup-steps code {
+    font-family: monospace;
+    font-size: 12px;
+    background: rgba(255,255,255,0.08);
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: var(--gold-light);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    main { padding: 20px 20px 40px; }
+    header { padding: 16px 20px; }
+    .filter-bar { padding: 10px 20px; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-wordmark">Chatelet</div>
+    <div class="login-sub">Dallas · Staff Portal</div>
+    <div class="login-divider"></div>
+    <div class="login-label">Access code</div>
+    <input
+      type="password"
+      class="login-input"
+      id="pw-input"
+      placeholder="Enter your access code"
+      autocomplete="off"
+      onkeydown="if(event.key==='Enter') doLogin()"
+    />
+    <button class="login-btn" onclick="doLogin()">Enter Dashboard</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DASHBOARD
+══════════════════════════════════════════ -->
+<div id="dashboard">
+
+  <header>
+    <div class="header-left">
+      <div class="wordmark">Chatelet</div>
+      <div class="header-badge">Lead Intelligence</div>
+    </div>
+    <div class="header-right">
+      <div class="live-indicator">
+        <span class="live-dot"></span>
+        <span id="last-updated">Loading…</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Sign out</button>
+    </div>
+  </header>
+
+  <div class="filter-bar">
+    <span class="filter-label">Filter</span>
+    <select class="filter-select" id="filter-period" onchange="applyFilters()">
+      <option value="all">All time</option>
+      <option value="30" selected>Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="365">This year</option>
+    </select>
+    <select class="filter-select" id="filter-source" onchange="applyFilters()">
+      <option value="all">All sources</option>
+      <option value="The Knot">The Knot</option>
+      <option value="WeddingWire">WeddingWire</option>
+      <option value="Peerspace">Peerspace</option>
+      <option value="Eventective">Eventective</option>
+      <option value="Website">Website</option>
+      <option value="Email">Email / Referral</option>
+    </select>
+    <select class="filter-select" id="filter-status" onchange="applyFilters()">
+      <option value="all">All statuses</option>
+      <option value="New">New</option>
+      <option value="Contacted">Contacted</option>
+      <option value="Touring">Touring</option>
+      <option value="Proposed">Proposed</option>
+      <option value="Booked">Booked</option>
+      <option value="Lost">Lost</option>
+    </select>
+    <button class="refresh-btn" onclick="loadData()">↻ Refresh</button>
+  </div>
+
+  <main>
+
+    <!-- Setup notice — shown until Sheet ID is configured -->
+    <div class="setup-notice" id="setup-notice">
+      <h3>One-time setup required</h3>
+      <p>Your dashboard is ready. Connect it to your Google Sheet in 3 steps and leads will appear automatically.</p>
+      <ol class="setup-steps">
+        <li>Create a Google Sheet with columns: <code>Date</code> <code>Name</code> <code>Email</code> <code>Phone</code> <code>Source</code> <code>Event Type</code> <code>Event Date</code> <code>Budget</code> <code>Status</code> <code>Booking Value</code> <code>Notes</code></li>
+        <li>Share the sheet publicly (View only) and copy the Sheet ID from its URL — it's the long string between <code>/d/</code> and <code>/edit</code></li>
+        <li>Open this file in a text editor, find <code>SHEET_ID = ''</code> near the top of the script, and paste your Sheet ID inside the quotes. Save and re-upload to Webflow.</li>
+      </ol>
+    </div>
+
+    <!-- KPIs -->
+    <div class="section-label">Overview</div>
+    <div class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total leads</div>
+        <div class="kpi-value" id="kpi-total">—</div>
+        <div class="kpi-delta" id="kpi-total-d"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Converted</div>
+        <div class="kpi-value" id="kpi-converted">—</div>
+        <div class="kpi-delta" id="kpi-rate"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Revenue booked</div>
+        <div class="kpi-value" id="kpi-revenue">—</div>
+        <div class="kpi-delta" id="kpi-revenue-d"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg booking value</div>
+        <div class="kpi-value" id="kpi-avg">—</div>
+        <div class="kpi-delta" id="kpi-avg-d"></div>
+      </div>
+    </div>
+
+    <!-- Sources + Funnel -->
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-title">Leads by source</div>
+        <div id="sources-list"><div class="loading-state"><div class="spinner"></div>Loading…</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Conversion funnel</div>
+        <div id="funnel-list"><div class="loading-state"><div class="spinner"></div>Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- Lead table -->
+    <div class="section-label">All leads</div>
+    <div class="table-panel">
+      <div class="table-header">
+        <div class="panel-title" style="margin:0; border:none; padding:0;">Activity feed</div>
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="setTab('all',this)">All</button>
+          <button class="tab-btn" onclick="setTab('New',this)">New</button>
+          <button class="tab-btn" onclick="setTab('Booked',this)">Booked</button>
+        </div>
+      </div>
+      <div id="table-wrap">
+        <div class="loading-state"><div class="spinner"></div>Loading leads…</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  CONFIGURATION  ← edit these two values
+// ══════════════════════════════════════════
+const SHEET_ID  = '1NjVMLj1ojU6FnPySshVJeeY4LQdBouco08ix97wAK_U';
+const PASSWORD  = 'chatelet2026';  // ← change to your preferred access code
+// ══════════════════════════════════════════
+
+const SESSION_KEY = 'chatelet_auth';
+const SOURCE_COLORS = {
+  'The Knot':    '#9B59B6',
+  'WeddingWire': '#E91E8C',
+  'Peerspace':   '#F97316',
+  'Eventective': '#6366F1',
+  'Website':     '#2563EB',
+  'Email':       '#0D9488',
+  'Other':       '#94A3B8',
+};
+
+let allLeads = [];
+let activeTab = 'all';
+
+// ── AUTH ──
+function doLogin() {
+  const val = document.getElementById('pw-input').value;
+  if (val === PASSWORD) {
+    sessionStorage.setItem(SESSION_KEY, '1');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    loadData();
+  } else {
+    const err = document.getElementById('login-error');
+    err.textContent = 'Incorrect access code. Please try again.';
+    document.getElementById('pw-input').value = '';
+    setTimeout(() => err.textContent = '', 3000);
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  location.reload();
+}
+
+if (sessionStorage.getItem(SESSION_KEY)) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  loadData();
+}
+
+// ── DATA LOADING ──
+async function loadData() {
+  if (!SHEET_ID) {
+    renderDemo();
+    return;
+  }
+  document.getElementById('setup-notice').style.display = 'none';
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Sheet1`;
+  try {
+    const res  = await fetch(url);
+    const text = await res.text();
+    const json = JSON.parse(text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\)/)[1]);
+    const rows = json.table.rows;
+    allLeads = rows.map(r => ({
+      date:         r.c[0]?.v  || '',
+      name:         r.c[1]?.v  || '',
+      email:        r.c[2]?.v  || '',
+      phone:        r.c[3]?.v  || '',
+      source:       r.c[4]?.v  || 'Other',
+      eventType:    r.c[5]?.v  || '',
+      eventDate:    r.c[6]?.v  || '',
+      budget:       parseFloat(r.c[7]?.v)  || 0,
+      status:       r.c[8]?.v  || 'New',
+      bookingValue: parseFloat(r.c[9]?.v)  || 0,
+      notes:        r.c[10]?.v || '',
+    }));
+    document.getElementById('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    applyFilters();
+  } catch(e) {
+    console.error(e);
+    renderError();
+  }
+}
+
+function applyFilters() {
+  const period = document.getElementById('filter-period').value;
+  const source = document.getElementById('filter-source').value;
+  const status = document.getElementById('filter-status').value;
+  const cutoff = period === 'all' ? null : new Date(Date.now() - parseInt(period)*86400000);
+
+  let filtered = allLeads.filter(l => {
+    if (cutoff && l.date && new Date(l.date) < cutoff) return false;
+    if (source !== 'all' && l.source !== source) return false;
+    if (status !== 'all' && l.status !== status) return false;
+    return true;
+  });
+
+  renderAll(filtered);
+}
+
+// ── RENDER ──
+function renderAll(leads) {
+  renderKPIs(leads);
+  renderSources(leads);
+  renderFunnel(leads);
+  renderTable(leads);
+}
+
+function renderKPIs(leads) {
+  const booked   = leads.filter(l => l.status === 'Booked');
+  const revenue  = booked.reduce((s,l) => s + l.bookingValue, 0);
+  const avg      = booked.length ? revenue / booked.length : 0;
+  const rate     = leads.length ? Math.round(booked.length / leads.length * 100) : 0;
+
+  document.getElementById('kpi-total').textContent     = leads.length;
+  document.getElementById('kpi-converted').textContent = booked.length;
+  document.getElementById('kpi-rate').textContent      = rate + '% conversion rate';
+  document.getElementById('kpi-revenue').textContent   = '$' + revenue.toLocaleString();
+  document.getElementById('kpi-avg').textContent       = avg ? '$' + Math.round(avg).toLocaleString() : '—';
+  document.getElementById('kpi-revenue-d').textContent = booked.length + ' confirmed bookings';
+  document.getElementById('kpi-avg-d').textContent     = 'per confirmed event';
+  document.getElementById('kpi-total-d').textContent   = leads.length + ' total inquiries';
+}
+
+function renderSources(leads) {
+  const counts = {};
+  leads.forEach(l => { counts[l.source] = (counts[l.source]||0) + 1; });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max = sorted[0]?.[1] || 1;
+  const el = document.getElementById('sources-list');
+  if (!sorted.length) { el.innerHTML = '<div class="loading-state">No data</div>'; return; }
+  el.innerHTML = sorted.map(([src, n]) => {
+    const pct = Math.round(n / leads.length * 100);
+    const w   = Math.round(n / max * 100);
+    const col = SOURCE_COLORS[src] || SOURCE_COLORS['Other'];
+    return `<div class="source-row">
+      <div class="source-dot" style="background:${col}"></div>
+      <div class="source-name">${src}</div>
+      <div class="source-count">${n}</div>
+      <div class="source-bar-track"><div class="source-bar-fill" style="width:${w}%;background:${col};opacity:.65;"></div></div>
+      <div class="source-pct">${pct}%</div>
+    </div>`;
+  }).join('');
+}
+
+function renderFunnel(leads) {
+  const stages = ['New','Contacted','Touring','Proposed','Booked'];
+  const stageCols = ['#378ADD','#F97316','#9B59B6','#B89B6A','#4A7C59'];
+  const counts = stages.map(s => leads.filter(l => {
+    if (s === 'New') return ['New'].includes(l.status);
+    if (s === 'Contacted') return ['Contacted'].includes(l.status);
+    if (s === 'Touring') return ['Touring'].includes(l.status);
+    if (s === 'Proposed') return ['Proposed'].includes(l.status);
+    if (s === 'Booked') return ['Booked'].includes(l.status);
+  }).length);
+  const total = leads.length || 1;
+  const el = document.getElementById('funnel-list');
+  el.innerHTML = stages.map((s,i) => {
+    const w = Math.round(counts[i]/total*100);
+    return `<div class="funnel-row">
+      <div class="funnel-label">${s}</div>
+      <div class="funnel-track">
+        <div class="funnel-fill" style="width:${Math.max(w,4)}%;background:${stageCols[i]};">
+          ${counts[i] > 0 ? counts[i] : ''}
+        </div>
+      </div>
+      <div class="funnel-n">${counts[i]}</div>
+    </div>`;
+  }).join('');
+}
+
+function setTab(tab, el) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const period = document.getElementById('filter-period').value;
+  const source = document.getElementById('filter-source').value;
+  const cutoff = period === 'all' ? null : new Date(Date.now() - parseInt(period)*86400000);
+  let filtered = allLeads.filter(l => {
+    if (cutoff && l.date && new Date(l.date) < cutoff) return false;
+    if (source !== 'all' && l.source !== source) return false;
+    return true;
+  });
+  renderTable(filtered);
+}
+
+function renderTable(leads) {
+  const show = activeTab === 'all' ? leads : leads.filter(l => l.status === activeTab);
+  const el = document.getElementById('table-wrap');
+  if (!show.length) {
+    el.innerHTML = '<div class="loading-state">No leads match the current filters.</div>';
+    return;
+  }
+  const pillClass = s => ({
+    'New':'pill-new','Contacted':'pill-contacted','Touring':'pill-touring',
+    'Proposed':'pill-proposed','Booked':'pill-booked','Lost':'pill-lost'
+  }[s] || 'pill-new');
+
+  el.innerHTML = `<table>
+    <thead>
+      <tr>
+        <th>Contact</th>
+        <th>Event</th>
+        <th>Source</th>
+        <th>Status</th>
+        <th>Value</th>
+        <th>Received</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${show.slice(0,50).map(l => `<tr>
+        <td>
+          <div class="name-cell">${l.name || '—'}</div>
+          <div class="sub-text">${l.email || l.phone || ''}</div>
+        </td>
+        <td>
+          <div>${l.eventType || '—'}</div>
+          <div class="sub-text">${l.eventDate || ''}</div>
+        </td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="width:6px;height:6px;border-radius:50%;background:${SOURCE_COLORS[l.source]||'#94A3B8'};flex-shrink:0;"></div>
+            ${l.source}
+          </div>
+        </td>
+        <td><span class="pill ${pillClass(l.status)}">${l.status}</span></td>
+        <td>${l.bookingValue ? '$'+l.bookingValue.toLocaleString() : '—'}</td>
+        <td>${l.date ? new Date(l.date).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—'}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+// ── DEMO MODE (shown when no Sheet ID is set) ──
+function renderDemo() {
+  const demo = [
+    {date:'2026-03-15',name:'Sarah Mitchell',email:'sarah@email.com',phone:'214-555-0142',source:'The Knot',eventType:'Wedding reception',eventDate:'Oct 12, 2026',budget:5000,status:'Booked',bookingValue:4800,notes:''},
+    {date:'2026-03-15',name:'James Torres',email:'jtorres@corp.com',phone:'',source:'Peerspace',eventType:'Corporate dinner',eventDate:'Apr 22, 2026',budget:3000,status:'New',bookingValue:0,notes:''},
+    {date:'2026-03-14',name:'Priya Kapoor',email:'priya.k@gmail.com',phone:'972-555-0188',source:'WeddingWire',eventType:'Bridal shower',eventDate:'May 3, 2026',budget:2000,status:'Proposed',bookingValue:1800,notes:''},
+    {date:'2026-03-14',name:'Chloe Reynolds',email:'chloe@email.com',phone:'214-555-0031',source:'Website',eventType:'Birthday party',eventDate:'Jun 7, 2026',budget:2500,status:'Booked',bookingValue:2200,notes:''},
+    {date:'2026-03-13',name:'Marcus Lawson',email:'mlawson@email.com',phone:'',source:'Email',eventType:'Anniversary dinner',eventDate:'Apr 5, 2026',budget:1500,status:'Touring',bookingValue:0,notes:''},
+    {date:'2026-03-12',name:'Dana Fitzgerald',email:'dana.f@gmail.com',phone:'469-555-0077',source:'The Knot',eventType:'Wedding ceremony',eventDate:'Sep 27, 2026',budget:7000,status:'Booked',bookingValue:6200,notes:''},
+    {date:'2026-03-12',name:'Ben Santiago',email:'bsantiago@co.com',phone:'',source:'Eventective',eventType:'Team offsite',eventDate:'May 15, 2026',budget:2000,status:'New',bookingValue:0,notes:''},
+    {date:'2026-03-11',name:'Alexis Brown',email:'alexis@email.com',phone:'214-555-0099',source:'WeddingWire',eventType:'Engagement party',eventDate:'Apr 19, 2026',budget:3500,status:'Contacted',bookingValue:0,notes:''},
+    {date:'2026-03-10',name:'Ryan Chen',email:'rchen@startup.io',phone:'',source:'Peerspace',eventType:'Product launch',eventDate:'Apr 30, 2026',budget:4000,status:'Booked',bookingValue:3800,notes:''},
+    {date:'2026-03-09',name:'Isabella Moreno',email:'isa.m@gmail.com',phone:'972-555-0215',source:'The Knot',eventType:'Wedding reception',eventDate:'Nov 8, 2026',budget:8000,status:'Proposed',bookingValue:0,notes:''},
+    {date:'2026-03-08',name:'Tyler Walsh',email:'tyler@email.com',phone:'',source:'Email',eventType:'Rehearsal dinner',eventDate:'Oct 11, 2026',budget:2500,status:'Lost',bookingValue:0,notes:''},
+    {date:'2026-03-07',name:'Grace Liu',email:'gliu@company.com',phone:'214-555-0344',source:'Website',eventType:'Award ceremony',eventDate:'Jun 20, 2026',budget:5500,status:'Booked',bookingValue:5100,notes:''},
+  ];
+  allLeads = demo;
+  applyFilters();
+  document.getElementById('last-updated').textContent = 'Demo mode — connect your sheet to see live data';
+}
+
+function renderError() {
+  document.getElementById('table-wrap').innerHTML =
+    '<div class="loading-state">Could not load data. Check your Sheet ID and make sure the sheet is shared publicly.</div>';
+}
+
+// Auto-refresh every 5 minutes
+setInterval(loadData, 300000);
+</script>
+</body>
+</html>
